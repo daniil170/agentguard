@@ -54,3 +54,21 @@ export interface AuditEventListResponse {
   items: AuditEventItem[];
   count: number;
 }
+
+export type ReviewDecisionOutcome = "approved" | "rejected";
+
+export interface ReviewDecisionRequestPayload {
+  decision: ReviewDecisionOutcome;
+  comment?: string;
+}
+
+export interface ReviewDecisionResponse {
+  review_id: string;
+  audit_event_id: string;
+  workspace_id: string;
+  decision: ReviewDecisionOutcome;
+  comment: string;
+  reviewer_user_id: string;
+  executed: false;
+  created_at: string;
+}
