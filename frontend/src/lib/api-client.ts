@@ -1,5 +1,7 @@
 import type {
   AuditEventListResponse,
+  ReviewDecisionRequestPayload,
+  ReviewDecisionResponse,
   ToolCallRequestPayload,
   ToolCallResponse,
 } from "@/lib/types";
@@ -114,4 +116,19 @@ export async function fetchAuditEvents(
   const qs = search.toString();
   const path = qs ? `/api/v1/audit-events?${qs}` : "/api/v1/audit-events";
   return requestJson<AuditEventListResponse>(path, { method: "GET" }, accessToken);
+}
+
+export async function submitReviewDecision(
+  auditEventId: string,
+  payload: ReviewDecisionRequestPayload,
+  accessToken?: string | null,
+): Promise<ReviewDecisionResponse> {
+  return requestJson<ReviewDecisionResponse>(
+    `/api/v1/reviews/${encodeURIComponent(auditEventId)}/decision`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    accessToken,
+  );
 }

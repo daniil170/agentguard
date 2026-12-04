@@ -16,7 +16,7 @@
 ## P1
 
 - [ ] Policy editor with enum-based forms
-- [ ] Review approve/reject flow
+- [x] Review approve/reject flow
 - [ ] Filters/search/export
 
 ## P2/P3

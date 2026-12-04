@@ -3,8 +3,16 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { DecisionBadge } from "@/components/decision-badge";
 import { useSession } from "@/components/session-provider";
-import { ApiError, fetchAuditEvents } from "@/lib/api-client";
-import type { AuditEventItem } from "@/lib/types";
+import {
+  ApiError,
+  fetchAuditEvents,
+  submitReviewDecision,
+} from "@/lib/api-client";
+import type {
+  AuditEventItem,
+  ReviewDecisionOutcome,
+  ReviewDecisionResponse,
+} from "@/lib/types";
 
 const SENSITIVE_KEY_PATTERN = /(secret|token|password|key|auth|credential)/i;
 
@@ -43,6 +51,14 @@ export default function AuditLogsPage() {
   const [decisionFilter, setDecisionFilter] = useState("");
   const [agentFilter, setAgentFilter] = useState("");
   const [limitFilter, setLimitFilter] = useState(25);
+  const [reviewComments, setReviewComments] = useState<Record<string, string>>(
+    {},
+  );
+  const [reviewResults, setReviewResults] = useState<
+    Record<string, ReviewDecisionResponse>
+  >({});
+  const [reviewLoadingId, setReviewLoadingId] = useState<string | null>(null);
+  const [reviewErrors, setReviewErrors] = useState<Record<string, string>>({});
   const [appliedFilters, setAppliedFilters] = useState({
     decision: "",
     agentId: "",
@@ -381,6 +397,105 @@ export default function AuditLogsPage() {
                               <pre className="overflow-x-auto rounded border border-slate-800 bg-slate-900 p-2.5 font-mono text-[11px] text-slate-300">
                                 {JSON.stringify(maskedSummary, null, 2)}
                               </pre>
+
+                              {event.decision === "review" && (
+                                <div className="mt-3 rounded border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+                                  <p className="text-amber-300 font-semibold">
+                                    Human Review Decision (dry-run)
+                                  </p>
+                                  {reviewResults[event.id] ? (
+                                    <p className="text-xs text-slate-200">
+                                      Recorded:{" "}
+                                      <span className="font-semibold uppercase">
+                                        {reviewResults[event.id].decision}
+                                      </span>{" "}
+                                      • executed: false
+                                      {reviewResults[event.id].comment
+                                        ? ` • "${reviewResults[event.id].comment}"`
+                                        : ""}
+                                    </p>
+                                  ) : (
+                                    <div className="space-y-2">
+                                      <input
+                                        type="text"
+                                        aria-label={`Review comment for ${event.request_id}`}
+                                        placeholder="Optional reviewer note (synthetic)"
+                                        value={reviewComments[event.id] ?? ""}
+                                        onChange={(e) =>
+                                          setReviewComments((prev) => ({
+                                            ...prev,
+                                            [event.id]: e.target.value,
+                                          }))
+                                        }
+                                        className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                                      />
+                                      <div className="flex flex-wrap gap-2">
+                                        {(
+                                          [
+                                            ["approved", "Approve (dry-run)"],
+                                            ["rejected", "Reject"],
+                                          ] as [ReviewDecisionOutcome, string][]
+                                        ).map(([outcome, label]) => (
+                                          <button
+                                            key={outcome}
+                                            type="button"
+                                            disabled={reviewLoadingId === event.id}
+                                            onClick={async () => {
+                                              setReviewLoadingId(event.id);
+                                              setReviewErrors((prev) => {
+                                                const next = { ...prev };
+                                                delete next[event.id];
+                                                return next;
+                                              });
+                                              try {
+                                                const res =
+                                                  await submitReviewDecision(
+                                                    event.id,
+                                                    {
+                                                      decision: outcome,
+                                                      comment:
+                                                        reviewComments[
+                                                          event.id
+                                                        ] ?? "",
+                                                    },
+                                                    accessToken,
+                                                  );
+                                                setReviewResults((prev) => ({
+                                                  ...prev,
+                                                  [event.id]: res,
+                                                }));
+                                              } catch (err) {
+                                                const msg =
+                                                  err instanceof ApiError
+                                                    ? err.message
+                                                    : "Failed to submit review decision.";
+                                                setReviewErrors((prev) => ({
+                                                  ...prev,
+                                                  [event.id]: msg,
+                                                }));
+                                              } finally {
+                                                setReviewLoadingId(null);
+                                              }
+                                            }}
+                                            className={
+                                              outcome === "approved"
+                                                ? "rounded bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                                                : "rounded bg-rose-500 px-2.5 py-1 text-xs font-semibold text-slate-950 hover:bg-rose-400 disabled:opacity-50"
+                                            }
+                                          >
+                                            {label}
+                                          </button>
+                                        ))}
+                                      </div>
+                                      {reviewErrors[event.id] && (
+                                        <p className="text-xs text-rose-300">
+                                          {reviewErrors[event.id]}
+                                        </p>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
