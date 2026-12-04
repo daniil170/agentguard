@@ -19,9 +19,12 @@ P0 implementation — monorepo bootstrap completed.
 - [x] 2026-12-04 (`feat/auth-workspace`): Bearer token verification via `SupabaseAuthProvider` (`backend/app/core/auth.py`), `WorkspaceMembership` model (`backend/app/models/workspace.py`), workspace authorization (`backend/app/services/workspace.py`), enforced on `POST /api/v1/tool-calls` and `GET /api/v1/audit-events`, plus 6 auth/workspace tests (`backend/tests/test_auth_workspace.py`). Production Supabase verification requires configured `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
   - Checks: `ruff check .` passed, `mypy app tests` passed (28 files), `pytest -q` passed (27 passed).
 
+- [x] 2026-12-04 (`feat/frontend-playground`): Typed API client (`frontend/src/lib/api-client.ts`, `types.ts`), Supabase auth boundary (`frontend/src/lib/auth.ts`, `session-provider.tsx`), dark cybersecurity shell (`app-shell.tsx`, `decision-badge.tsx`), live Overview (`frontend/src/app/page.tsx`), Playground with 5 scenarios (`frontend/src/app/playground/page.tsx`, `scenarios.ts`), and Playwright smoke test (`frontend/tests/playground.spec.ts`).
+  - Checks: `npm run lint` passed, `npm run typecheck` passed, `npm run build` passed, `npm run test:e2e` passed (1/1 Playwright smoke test), 5 scenarios verified against `POST /api/v1/tool-calls` (`allow`, `block`, `review`, `block`, `block`, all `executed=False`).
+
 ## Next task
 
-Implement P0 synthetic seed/simulator and Next.js layout + Overview integration.
+Implement P0 Live Monitor / Audit Logs views and synthetic seed/simulator, then end-to-end demo acceptance flow.
 
 ## Active risks
 

@@ -8,8 +8,8 @@
 - [x] Gateway decision and audit persistence
 - [ ] Synthetic seed/simulator
 - [x] Auth/workspace authorization
-- [ ] Next.js layout and Overview
-- [ ] Playground five scenarios
+- [x] Next.js layout and Overview
+- [x] Playground five scenarios
 - [ ] Live Monitor/Audit Logs
 - [ ] Tests and demo acceptance flow
 
