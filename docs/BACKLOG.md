@@ -6,12 +6,12 @@
 - [x] FastAPI health/API foundation
 - [x] Policy schemas, normalization and deterministic engine
 - [x] Gateway decision and audit persistence
-- [ ] Synthetic seed/simulator
+- [x] Synthetic seed/simulator
 - [x] Auth/workspace authorization
 - [x] Next.js layout and Overview
 - [x] Playground five scenarios
 - [x] Live Monitor/Audit Logs
-- [ ] Tests and demo acceptance flow
+- [x] Tests and demo acceptance flow
 
 ## P1
 

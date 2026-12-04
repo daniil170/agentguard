@@ -28,6 +28,7 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+python -m app.sandbox.seed --demo-seed
 uvicorn app.main:app --reload --port 8000
 ```
 
