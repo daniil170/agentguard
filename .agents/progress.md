@@ -11,10 +11,12 @@ P0 implementation — monorepo bootstrap completed.
 - [x] Architecture decision recorded: Next.js + FastAPI + PostgreSQL/Supabase.
 - [x] 2026-12-04 (`feat/bootstrap-monorepo`): Monorepo scaffold (`frontend/`, `backend/`, `docker-compose.yml`, `.gitignore`, `.github/workflows/ci.yml`, `README.md`) and FastAPI health foundation (`GET /health`, `GET /api/v1/health`).
   - Checks: `ruff check .` passed, `mypy app tests` passed (13 files), `pytest -v` passed (2/2), `uvicorn` `/health` & `/api/v1/health` returned `200 OK`, `frontend` `npm run lint`, `npm run typecheck`, `npm run build` and `next start` (`/` and `/playground` `200 OK`) passed.
+- [x] 2026-12-04 (`feat/policy-engine`): Deterministic Policy Engine (`backend/app/policy_engine/models.py`, `normalizer.py`, `evaluator.py`, `defaults.py`, `__init__.py`) and 11 unit tests (`backend/tests/test_policy_engine.py`).
+  - Checks: `ruff check .` passed, `mypy app tests` passed (18 files), `pytest -v` passed (13/13).
 
 ## Next task
 
-Implement P0 policy schemas, request normalization, and deterministic policy engine in `backend/app/policy_engine/` and `backend/app/schemas/`.
+Implement P0 Gateway decision endpoint (`POST /api/v1/tool-calls`) and audit persistence (`SQLAlchemy` models + `GET /api/v1/audit-events`).
 
 ## Active risks
 

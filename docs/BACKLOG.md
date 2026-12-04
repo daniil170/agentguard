@@ -4,7 +4,7 @@
 
 - [x] Monorepo scaffold
 - [x] FastAPI health/API foundation
-- [ ] Policy schemas, normalization and deterministic engine
+- [x] Policy schemas, normalization and deterministic engine
 - [ ] Gateway decision and audit persistence
 - [ ] Synthetic seed/simulator
 - [ ] Auth/workspace authorization
