@@ -126,10 +126,15 @@ export default function PlaygroundPage() {
           className="lg:col-span-7 space-y-4"
         >
           <div className="rounded-lg border border-slate-800 bg-slate-900 p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-200">
-                Gateway Decision Output
-              </h2>
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-200">
+                  Gateway Decision Output
+                </h2>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Input → Policy Evaluation → Decision
+                </p>
+              </div>
               {result && <DecisionBadge decision={result.decision} />}
             </div>
 
@@ -158,9 +163,16 @@ export default function PlaygroundPage() {
 
             {result && (
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-                <div className="rounded border border-slate-800 bg-slate-950 p-3 sm:col-span-2">
-                  <dt className="text-slate-400 font-medium">Reason</dt>
-                  <dd className="mt-1 text-sm text-slate-100">
+                <div className="rounded border border-cyan-500/30 bg-[#0B0F17] p-3.5 sm:col-span-2">
+                  <dt className="text-slate-400 font-medium">
+                    Why this was{" "}
+                    {result.decision === "allow"
+                      ? "allowed"
+                      : result.decision === "block"
+                        ? "blocked"
+                        : "sent for review"}
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-slate-100">
                     {result.reason}
                   </dd>
                 </div>

@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""
     auth_timeout_seconds: float = 5.0
+    allow_demo_mode: bool = False
     allow_demo_seed: bool = False
     demo_workspace_id: str = "demo-workspace"
     demo_user_id: str = "demo-user"

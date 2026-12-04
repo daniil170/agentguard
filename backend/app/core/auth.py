@@ -93,8 +93,24 @@ def get_current_user(
     authorization: Annotated[str | None, Header()] = None,
     auth_provider: Annotated[AuthProvider, Depends(get_auth_provider)] = ...,  # type: ignore[assignment]
 ) -> AuthenticatedUser:
-    """Extract and verify the Bearer token from the Authorization header."""
-    if authorization is None or not authorization.startswith("Bearer "):
+    """Extract and verify the Bearer token, or use dev-only demo user when explicitly enabled."""
+    if authorization is None:
+        settings = get_settings()
+        if (
+            settings.environment.strip().lower() == "development"
+            and settings.allow_demo_mode
+        ):
+            return AuthenticatedUser(
+                user_id=settings.demo_user_id,
+                email="demo-local@agentguard.local",
+            )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing or invalid Authorization header.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing or invalid Authorization header.",

@@ -86,12 +86,10 @@ export default function OverviewPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
             Overview
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Live governance summary sourced from{" "}
-            <code className="font-mono text-cyan-300">
-              GET /api/v1/audit-events
-            </code>
-            .
+          <p className="mt-1 text-sm text-slate-300 max-w-2xl">
+            Deterministic policy gateway for AI-agent tool calls. Every request
+            is validated, evaluated against workspace rules, and recorded
+            without live execution.
           </p>
         </div>
 
@@ -106,9 +104,9 @@ export default function OverviewPage() {
           </button>
           <Link
             href="/playground"
-            className="rounded-md bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-cyan-300"
+            className="rounded-md bg-cyan-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-cyan-300"
           >
-            Open Playground
+            Run a controlled tool call
           </Link>
         </div>
       </div>
