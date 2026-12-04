@@ -10,7 +10,7 @@
 - [x] Auth/workspace authorization
 - [x] Next.js layout and Overview
 - [x] Playground five scenarios
-- [ ] Live Monitor/Audit Logs
+- [x] Live Monitor/Audit Logs
 - [ ] Tests and demo acceptance flow
 
 ## P1

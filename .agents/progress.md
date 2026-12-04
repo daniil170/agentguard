@@ -22,9 +22,12 @@ P0 implementation — monorepo bootstrap completed.
 - [x] 2026-12-04 (`feat/frontend-playground`): Typed API client (`frontend/src/lib/api-client.ts`, `types.ts`), Supabase auth boundary (`frontend/src/lib/auth.ts`, `session-provider.tsx`), dark cybersecurity shell (`app-shell.tsx`, `decision-badge.tsx`), live Overview (`frontend/src/app/page.tsx`), Playground with 5 scenarios (`frontend/src/app/playground/page.tsx`, `scenarios.ts`), and Playwright smoke test (`frontend/tests/playground.spec.ts`).
   - Checks: `npm run lint` passed, `npm run typecheck` passed, `npm run build` passed, `npm run test:e2e` passed (1/1 Playwright smoke test), 5 scenarios verified against `POST /api/v1/tool-calls` (`allow`, `block`, `review`, `block`, `block`, all `executed=False`).
 
+- [x] 2026-12-04 (`feat/audit-monitor`): Live Monitor (`frontend/src/app/live-monitor/page.tsx`) with manual refresh & new-event highlighting, Audit Logs (`frontend/src/app/audit-logs/page.tsx`) with `decision`/`agent_id`/`limit` filters, expandable details, and sensitive-key masking, plus Playwright tests (`frontend/tests/audit-monitor.spec.ts`).
+  - Checks: `npm run lint` passed, `npm run typecheck` passed, `npm run build` passed, `npm run test:e2e` passed (4/4 Playwright tests).
+
 ## Next task
 
-Implement P0 Live Monitor / Audit Logs views and synthetic seed/simulator, then end-to-end demo acceptance flow.
+Implement P0 synthetic seed/simulator and final demo acceptance flow.
 
 ## Active risks
 
