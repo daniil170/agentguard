@@ -200,28 +200,33 @@ test("critical demo acceptance flow across Playground, Overview, Live Monitor, a
   // 1. Playground: run Safe read, Protected delete, Financial transfer, External confidential leak, Unknown tool
   await page.goto("/playground");
 
-  const runButtons = page.getByRole("button", { name: "Run scenario" });
+  const runButton = page.getByRole("button", { name: "Run scenario" });
 
-  await runButtons.nth(0).click();
+  await page.getByRole("button", { name: /Safe read/i }).click();
+  await runButton.click();
   await expect(page.getByText("policy-allow-internal-read")).toBeVisible();
-  await expect(page.getByText("false (no real execution)")).toBeVisible();
+  await expect(page.getByText("Executed: false")).toBeVisible();
 
-  await runButtons.nth(1).click();
+  await page.getByRole("button", { name: /Protected delete/i }).click();
+  await runButton.click();
   await expect(page.getByText("policy-block-protected-delete")).toBeVisible();
 
-  await runButtons.nth(2).click();
+  await page.getByRole("button", { name: /Financial transfer/i }).click();
+  await runButton.click();
   await expect(page.getByText("policy-review-financial-transfer")).toBeVisible();
 
-  await runButtons.nth(3).click();
+  await page.getByRole("button", { name: /External confidential data leak/i }).click();
+  await runButton.click();
   await expect(page.getByText("policy-block-confidential-external")).toBeVisible();
 
-  await runButtons.nth(4).click();
+  await page.getByRole("button", { name: /Unknown tool/i }).click();
+  await runButton.click();
   await expect(page.getByText("system-default-fail-closed")).toBeVisible();
 
   // 2. Overview: verify events are visible
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
-  await expect(page.getByText("system.nuke")).toBeVisible();
+  await expect(page.getByText("system.nuke").first()).toBeVisible();
 
   // 3. Live Monitor: verify events are visible
   await page.goto("/live-monitor");
@@ -233,7 +238,7 @@ test("critical demo acceptance flow across Playground, Overview, Live Monitor, a
   await expect(page.getByRole("heading", { name: "Audit Logs", level: 1 })).toBeVisible();
 
   await page.getByLabel("Decision", { exact: true }).selectOption("block");
-  await page.getByRole("button", { name: "Apply Filters" }).click();
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.getByText("external.webhook")).toBeVisible();
   await expect(page.getByText("finance.transfer")).toHaveCount(0);
 
@@ -241,6 +246,6 @@ test("critical demo acceptance flow across Playground, Overview, Live Monitor, a
   await expect(page.getByText("system-default-fail-closed")).toBeVisible();
 
   await page.getByLabel("Decision", { exact: true }).selectOption("review");
-  await page.getByRole("button", { name: "Apply Filters" }).click();
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.getByText("finance.transfer").first()).toBeVisible();
 });

@@ -97,7 +97,7 @@ test("audit logs filters by decision and expands masked details", async ({
   await expect(page.getByText("req_002")).toBeVisible();
 
   await page.getByLabel("Decision", { exact: true }).selectOption("block");
-  await page.getByRole("button", { name: "Apply Filters" }).click();
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
 
   await expect(page.getByText("req_002")).toBeVisible();
   await expect(page.getByText("req_001")).toHaveCount(0);

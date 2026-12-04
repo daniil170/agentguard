@@ -30,6 +30,8 @@ P0 implementation — monorepo bootstrap completed.
   - Checks: backend `ruff check .`, `mypy app tests` (36 files), `pytest -v` (33 passed); frontend `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:e2e` (6 passed).
 - [x] 2026-12-04 (`feat/product-polish`): Development-only demo mode (`ALLOW_DEMO_MODE=true` only when `ENVIRONMENT=development`, disabled in production) and security-product UI polish across `app-shell.tsx`, Overview (`page.tsx`), and Playground (`playground/page.tsx`).
   - Checks: backend `ruff check .`, `mypy app tests` (36 files), `pytest -v` (34 passed); frontend `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:e2e` (6 passed).
+- [x] 2026-12-04 (`feat/visual-redesign-v2`): Full UI/UX redesign and final polish: Gate SVG logo/favicon (`icon.svg`), Light/Dark/System themes, collapsible sidebar with `localStorage` persistence & tooltips, header Auth Popover, rebuilt Overview/Playground (collapsible `Input payload`)/Policies/Live Monitor/Audit Logs (`Reason` tooltips + sr-only), and Dark theme verification via 8 screenshots.
+  - Checks: frontend `npm run lint`, `npm run typecheck`, `npm run build`, `CI=1 npm run test:e2e` (12 passed); backend `ruff check .`, `mypy app tests` (36 files), `pytest -v` (34 passed).
 
 ## Next task
 

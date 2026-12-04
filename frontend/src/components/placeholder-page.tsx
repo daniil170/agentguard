@@ -11,23 +11,24 @@ export function PlaceholderPage({
 }: PlaceholderPageProps) {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+      <div className="border-b border-[#E5E7EB] pb-4">
+        <p className="text-xs text-[#6B7280]">Workspace / {title}</p>
+        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-[#111827]">
           {title}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">{description}</p>
+        <p className="mt-1 text-sm text-[#4B5563]">{description}</p>
       </div>
 
-      <section className="rounded-lg border border-slate-800 bg-slate-900 p-6 space-y-4">
-        <div className="inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300">
-          Upcoming milestone — scheduled after Playground integration
+      <section className="rounded-md border border-[#E5E7EB] bg-white p-6 space-y-4">
+        <div className="inline-flex items-center rounded border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-xs font-medium text-[#374151]">
+          Upcoming P1 milestone
         </div>
 
         <div>
-          <h2 className="text-sm font-medium text-slate-200">
+          <h2 className="text-sm font-medium text-[#111827]">
             Planned capabilities
           </h2>
-          <ul className="mt-2 list-disc list-inside space-y-1 text-sm text-slate-400">
+          <ul className="mt-2 list-disc list-inside space-y-1 text-sm text-[#4B5563]">
             {plannedItems.map((item) => (
               <li key={item}>{item}</li>
             ))}

@@ -7,17 +7,26 @@ interface SessionContextValue {
   accessToken: string;
   setAccessToken: (token: string) => void;
   authBoundary: AuthBoundaryStatus;
+  authPopoverOpen: boolean;
+  setAuthPopoverOpen: (open: boolean) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState("");
+  const [authPopoverOpen, setAuthPopoverOpen] = useState(false);
   const authBoundary = getAuthBoundaryStatus();
 
   return (
     <SessionContext.Provider
-      value={{ accessToken, setAccessToken, authBoundary }}
+      value={{
+        accessToken,
+        setAccessToken,
+        authBoundary,
+        authPopoverOpen,
+        setAuthPopoverOpen,
+      }}
     >
       {children}
     </SessionContext.Provider>
