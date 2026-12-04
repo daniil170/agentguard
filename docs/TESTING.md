@@ -6,8 +6,8 @@ Frontend/E2E: Playwright tests cover the Playground smoke test, Live Monitor, Au
 
 Before claiming readiness, run lint, typecheck, unit tests, integration tests and the key E2E flow. Record command results and measured demo metrics; never invent numbers.
 
-## Latest verified run (`feat/seed-acceptance`)
+## Latest verified run (`feat/final-qa`)
 
-- Backend: `ruff check .` passed, `mypy app tests` passed (32 files), `pytest -v` passed (30 passed).
-- Frontend: `npm run lint` passed, `npm run typecheck` passed, `npm run build` passed, `npm run test:e2e` passed (5 Playwright tests).
+- Backend: `ruff check .` passed, `mypy app tests` passed (36 files), `pytest -v` passed (33 passed).
+- Frontend: `npm run lint` passed, `npm run typecheck` passed, `npm run build` passed, `npm run test:e2e` passed (6 Playwright tests).
 - Docker Compose: not verified in this environment (Docker daemon unavailable).
