@@ -5,7 +5,7 @@
 - [x] Monorepo scaffold
 - [x] FastAPI health/API foundation
 - [x] Policy schemas, normalization and deterministic engine
-- [ ] Gateway decision and audit persistence
+- [x] Gateway decision and audit persistence
 - [ ] Synthetic seed/simulator
 - [ ] Auth/workspace authorization
 - [ ] Next.js layout and Overview

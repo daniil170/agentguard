@@ -13,10 +13,12 @@ P0 implementation — monorepo bootstrap completed.
   - Checks: `ruff check .` passed, `mypy app tests` passed (13 files), `pytest -v` passed (2/2), `uvicorn` `/health` & `/api/v1/health` returned `200 OK`, `frontend` `npm run lint`, `npm run typecheck`, `npm run build` and `next start` (`/` and `/playground` `200 OK`) passed.
 - [x] 2026-12-04 (`feat/policy-engine`): Deterministic Policy Engine (`backend/app/policy_engine/models.py`, `normalizer.py`, `evaluator.py`, `defaults.py`, `__init__.py`) and 11 unit tests (`backend/tests/test_policy_engine.py`).
   - Checks: `ruff check .` passed, `mypy app tests` passed (18 files), `pytest -v` passed (13/13).
+- [x] 2026-12-04 (`feat/gateway-audit`): Gateway API (`POST /api/v1/tool-calls`, `GET /api/v1/audit-events`), SQLAlchemy audit persistence (`AuditEvent`, `database.py`), and 8 API integration tests (`backend/tests/test_gateway_api.py`).
+  - Checks: `ruff check .` passed, `mypy app tests` passed (24 files), `pytest -q` passed (21 passing tests).
 
 ## Next task
 
-Implement P0 Gateway decision endpoint (`POST /api/v1/tool-calls`) and audit persistence (`SQLAlchemy` models + `GET /api/v1/audit-events`).
+Implement P0 Supabase Auth and workspace authorization (still ahead), plus synthetic seed/simulator.
 
 ## Active risks
 
