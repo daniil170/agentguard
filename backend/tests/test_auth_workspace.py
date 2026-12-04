@@ -163,3 +163,29 @@ def test_audit_events_isolated_between_workspaces(auth_client: TestClient) -> No
     )
     assert bob_list.status_code == 200
     assert bob_list.json()["count"] == 0
+
+
+def test_dev_demo_mode_allows_missing_token_only_in_development(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from fastapi import HTTPException
+
+    from app.core.auth import get_current_user
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.setenv("ALLOW_DEMO_MODE", "true")
+    get_settings.cache_clear()
+
+    user = get_current_user(authorization=None, auth_provider=_FakeAuthProvider({}))
+    assert user.user_id == "demo-user"
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("ALLOW_DEMO_MODE", "true")
+    get_settings.cache_clear()
+
+    with pytest.raises(HTTPException) as exc_info:
+        get_current_user(authorization=None, auth_provider=_FakeAuthProvider({}))
+    assert exc_info.value.status_code == 401
+    get_settings.cache_clear()

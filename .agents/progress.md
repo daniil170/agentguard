@@ -28,6 +28,8 @@ P0 implementation — monorepo bootstrap completed.
   - Checks: backend `ruff check .` passed, `mypy app tests` passed (32 files), `pytest -v` passed (30 passed); frontend `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:e2e` (5 passed) passed. Docker Compose not verified (Docker daemon unavailable).
 - [x] 2026-12-04 (`feat/review-decision-flow`): P1 Review approve/reject flow (`backend/app/models/review.py`, `backend/app/schemas/review.py`, `backend/app/api/reviews.py`, `backend/tests/test_reviews_api.py`, `frontend/src/app/audit-logs/page.tsx`, `frontend/tests/review-flow.spec.ts`).
   - Checks: backend `ruff check .`, `mypy app tests` (36 files), `pytest -v` (33 passed); frontend `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:e2e` (6 passed).
+- [x] 2026-12-04 (`feat/product-polish`): Development-only demo mode (`ALLOW_DEMO_MODE=true` only when `ENVIRONMENT=development`, disabled in production) and security-product UI polish across `app-shell.tsx`, Overview (`page.tsx`), and Playground (`playground/page.tsx`).
+  - Checks: backend `ruff check .`, `mypy app tests` (36 files), `pytest -v` (34 passed); frontend `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:e2e` (6 passed).
 
 ## Next task
 

@@ -21,10 +21,11 @@ export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const { accessToken, setAccessToken, authBoundary } = useSession();
   const [tokenInput, setTokenInput] = useState(accessToken);
+  const isDevDemoMode = process.env.NEXT_PUBLIC_ALLOW_DEMO_MODE === "true";
 
   return (
-    <div className="min-h-screen flex bg-slate-950 text-slate-100">
-      <aside className="w-64 shrink-0 border-r border-slate-800 bg-slate-900 flex flex-col">
+    <div className="min-h-screen flex bg-[#0B0F17] text-slate-100">
+      <aside className="w-64 shrink-0 border-r border-slate-800/80 bg-[#111622] flex flex-col">
         <div className="px-6 py-5 border-b border-slate-800">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-cyan-500/15 border border-cyan-400/40 text-xs font-bold text-cyan-300">
@@ -116,18 +117,25 @@ export function AppShell({ children }: AppShellProps) {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="border-b border-slate-800 bg-slate-900/80 px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <header className="border-b border-slate-800/80 bg-[#111622] px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
               AgentGuard Security Gateway
             </span>
-            <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-300">
+            <span className="text-xs font-medium text-amber-300 border-l border-slate-700 pl-4">
               Demo uses synthetic data. Do not enter secrets.
             </span>
           </div>
-          <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-xs text-slate-300">
-            Dry-run / Non-executing
-          </span>
+          <div className="flex items-center gap-3 text-xs">
+            {isDevDemoMode && (
+              <span className="rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 font-medium text-cyan-300">
+                Development demo mode
+              </span>
+            )}
+            <span className="text-slate-400 font-mono">
+              Dry-run / Non-executing
+            </span>
+          </div>
         </header>
         <main className="flex-1 p-8 max-w-6xl w-full">{children}</main>
       </div>
