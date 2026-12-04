@@ -16,9 +16,12 @@ P0 implementation — monorepo bootstrap completed.
 - [x] 2026-12-04 (`feat/gateway-audit`): Gateway API (`POST /api/v1/tool-calls`, `GET /api/v1/audit-events`), SQLAlchemy audit persistence (`AuditEvent`, `database.py`), and 8 API integration tests (`backend/tests/test_gateway_api.py`).
   - Checks: `ruff check .` passed, `mypy app tests` passed (24 files), `pytest -q` passed (21 passing tests).
 
+- [x] 2026-12-04 (`feat/auth-workspace`): Bearer token verification via `SupabaseAuthProvider` (`backend/app/core/auth.py`), `WorkspaceMembership` model (`backend/app/models/workspace.py`), workspace authorization (`backend/app/services/workspace.py`), enforced on `POST /api/v1/tool-calls` and `GET /api/v1/audit-events`, plus 6 auth/workspace tests (`backend/tests/test_auth_workspace.py`). Production Supabase verification requires configured `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+  - Checks: `ruff check .` passed, `mypy app tests` passed (28 files), `pytest -q` passed (27 passed).
+
 ## Next task
 
-Implement P0 Supabase Auth and workspace authorization (still ahead), plus synthetic seed/simulator.
+Implement P0 synthetic seed/simulator and Next.js layout + Overview integration.
 
 ## Active risks
 

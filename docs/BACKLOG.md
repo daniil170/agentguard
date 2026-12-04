@@ -7,7 +7,7 @@
 - [x] Policy schemas, normalization and deterministic engine
 - [x] Gateway decision and audit persistence
 - [ ] Synthetic seed/simulator
-- [ ] Auth/workspace authorization
+- [x] Auth/workspace authorization
 - [ ] Next.js layout and Overview
 - [ ] Playground five scenarios
 - [ ] Live Monitor/Audit Logs

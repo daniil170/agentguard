@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/agentguard"
     cors_origins: list[str] = ["http://localhost:3000"]
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
+    supabase_service_role_key: str = ""
+    auth_timeout_seconds: float = 5.0
 
     model_config = SettingsConfigDict(
         env_file=".env",

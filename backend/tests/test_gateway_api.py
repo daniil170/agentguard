@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.auth import AuthenticatedUser, get_current_user
 from app.core.database import (
     create_engine_from_url,
     create_session_factory,
@@ -14,6 +15,7 @@ from app.core.database import (
     init_db,
 )
 from app.main import app
+from app.models.workspace import WorkspaceMembership
 
 
 @pytest.fixture()
@@ -23,6 +25,18 @@ def client(tmp_path: Path) -> Generator[TestClient, None, None]:
     init_db(engine)
     session_factory = create_session_factory(engine)
 
+    with session_factory() as seed_session:
+        for ws_id in ("demo-workspace", "ws-a", "ws-b"):
+            seed_session.add(
+                WorkspaceMembership(
+                    id=f"mem-{ws_id}",
+                    workspace_id=ws_id,
+                    user_id="test-user",
+                    role="owner",
+                )
+            )
+        seed_session.commit()
+
     def _override_get_db() -> Generator[Session, None, None]:
         session = session_factory()
         try:
@@ -31,6 +45,10 @@ def client(tmp_path: Path) -> Generator[TestClient, None, None]:
             session.close()
 
     app.dependency_overrides[get_db] = _override_get_db
+    app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(
+        user_id="test-user",
+        email="test@example.com",
+    )
     try:
         with TestClient(app) as test_client:
             yield test_client
@@ -175,12 +193,17 @@ def test_confidential_payload_is_not_stored_in_full(client: TestClient) -> None:
 
 
 def test_auth_and_workspace_boundaries(client: TestClient) -> None:
-    unauth = client.post(
-        "/api/v1/tool-calls",
-        json=_base_payload(),
-        headers={"Authorization": "InvalidToken"},
-    )
-    assert unauth.status_code == 401
+    saved_override = app.dependency_overrides.pop(get_current_user, None)
+    try:
+        unauth = client.post(
+            "/api/v1/tool-calls",
+            json=_base_payload(),
+            headers={"Authorization": "InvalidToken"},
+        )
+        assert unauth.status_code == 401
+    finally:
+        if saved_override is not None:
+            app.dependency_overrides[get_current_user] = saved_override
 
     forbidden = client.post(
         "/api/v1/tool-calls",

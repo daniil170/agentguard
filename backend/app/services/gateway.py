@@ -106,6 +106,7 @@ def list_audit_events(
     db: Session,
     *,
     workspace_id: str | None = None,
+    allowed_workspace_ids: list[str] | None = None,
     decision: str | None = None,
     agent_id: str | None = None,
     limit: int = 50,
@@ -114,6 +115,10 @@ def list_audit_events(
     stmt = select(AuditEvent)
     if workspace_id:
         stmt = stmt.where(AuditEvent.workspace_id == workspace_id.strip())
+    elif allowed_workspace_ids is not None:
+        if not allowed_workspace_ids:
+            return []
+        stmt = stmt.where(AuditEvent.workspace_id.in_(allowed_workspace_ids))
     if decision:
         stmt = stmt.where(AuditEvent.decision == decision.strip().lower())
     if agent_id:
