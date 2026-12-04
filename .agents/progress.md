@@ -24,10 +24,12 @@ P0 implementation — monorepo bootstrap completed.
 
 - [x] 2026-12-04 (`feat/audit-monitor`): Live Monitor (`frontend/src/app/live-monitor/page.tsx`) with manual refresh & new-event highlighting, Audit Logs (`frontend/src/app/audit-logs/page.tsx`) with `decision`/`agent_id`/`limit` filters, expandable details, and sensitive-key masking, plus Playwright tests (`frontend/tests/audit-monitor.spec.ts`).
   - Checks: `npm run lint` passed, `npm run typecheck` passed, `npm run build` passed, `npm run test:e2e` passed (4/4 Playwright tests).
+- [x] 2026-12-04 (`feat/seed-acceptance`): Sandbox models (`backend/app/models/sandbox.py`), idempotent synthetic demo seed (`backend/app/sandbox/seed.py`), seed/production-guard tests (`backend/tests/test_seed.py`), backend acceptance flow tests (`backend/tests/test_acceptance_flow.py`), and Playwright critical demo acceptance test (`frontend/tests/demo-acceptance.spec.ts`).
+  - Checks: backend `ruff check .` passed, `mypy app tests` passed (32 files), `pytest -v` passed (30 passed); frontend `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:e2e` (5 passed) passed. Docker Compose not verified (Docker daemon unavailable).
 
 ## Next task
 
-Implement P0 synthetic seed/simulator and final demo acceptance flow.
+P0 MVP vertical slice is complete; next is P1 (policy editor, review approve/reject flow, export) or hackathon submission prep.
 
 ## Active risks
 
