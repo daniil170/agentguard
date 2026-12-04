@@ -22,6 +22,8 @@ node_modules/
 frontend/.next/
 frontend/out/
 frontend/build/
+frontend/test-results/
+frontend/playwright-report/
 npm-debug.log*
 .vercel
 

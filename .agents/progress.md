@@ -11,10 +11,23 @@ P0 implementation — monorepo bootstrap completed.
 - [x] Architecture decision recorded: Next.js + FastAPI + PostgreSQL/Supabase.
 - [x] 2026-12-04 (`feat/bootstrap-monorepo`): Monorepo scaffold (`frontend/`, `backend/`, `docker-compose.yml`, `.gitignore`, `.github/workflows/ci.yml`, `README.md`) and FastAPI health foundation (`GET /health`, `GET /api/v1/health`).
   - Checks: `ruff check .` passed, `mypy app tests` passed (13 files), `pytest -v` passed (2/2), `uvicorn` `/health` & `/api/v1/health` returned `200 OK`, `frontend` `npm run lint`, `npm run typecheck`, `npm run build` and `next start` (`/` and `/playground` `200 OK`) passed.
+- [x] 2026-12-04 (`feat/policy-engine`): Deterministic Policy Engine (`backend/app/policy_engine/models.py`, `normalizer.py`, `evaluator.py`, `defaults.py`, `__init__.py`) and 11 unit tests (`backend/tests/test_policy_engine.py`).
+  - Checks: `ruff check .` passed, `mypy app tests` passed (18 files), `pytest -v` passed (13/13).
+- [x] 2026-12-04 (`feat/gateway-audit`): Gateway API (`POST /api/v1/tool-calls`, `GET /api/v1/audit-events`), SQLAlchemy audit persistence (`AuditEvent`, `database.py`), and 8 API integration tests (`backend/tests/test_gateway_api.py`).
+  - Checks: `ruff check .` passed, `mypy app tests` passed (24 files), `pytest -q` passed (21 passing tests).
+
+- [x] 2026-12-04 (`feat/auth-workspace`): Bearer token verification via `SupabaseAuthProvider` (`backend/app/core/auth.py`), `WorkspaceMembership` model (`backend/app/models/workspace.py`), workspace authorization (`backend/app/services/workspace.py`), enforced on `POST /api/v1/tool-calls` and `GET /api/v1/audit-events`, plus 6 auth/workspace tests (`backend/tests/test_auth_workspace.py`). Production Supabase verification requires configured `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+  - Checks: `ruff check .` passed, `mypy app tests` passed (28 files), `pytest -q` passed (27 passed).
+
+- [x] 2026-12-04 (`feat/frontend-playground`): Typed API client (`frontend/src/lib/api-client.ts`, `types.ts`), Supabase auth boundary (`frontend/src/lib/auth.ts`, `session-provider.tsx`), dark cybersecurity shell (`app-shell.tsx`, `decision-badge.tsx`), live Overview (`frontend/src/app/page.tsx`), Playground with 5 scenarios (`frontend/src/app/playground/page.tsx`, `scenarios.ts`), and Playwright smoke test (`frontend/tests/playground.spec.ts`).
+  - Checks: `npm run lint` passed, `npm run typecheck` passed, `npm run build` passed, `npm run test:e2e` passed (1/1 Playwright smoke test), 5 scenarios verified against `POST /api/v1/tool-calls` (`allow`, `block`, `review`, `block`, `block`, all `executed=False`).
+
+- [x] 2026-12-04 (`feat/audit-monitor`): Live Monitor (`frontend/src/app/live-monitor/page.tsx`) with manual refresh & new-event highlighting, Audit Logs (`frontend/src/app/audit-logs/page.tsx`) with `decision`/`agent_id`/`limit` filters, expandable details, and sensitive-key masking, plus Playwright tests (`frontend/tests/audit-monitor.spec.ts`).
+  - Checks: `npm run lint` passed, `npm run typecheck` passed, `npm run build` passed, `npm run test:e2e` passed (4/4 Playwright tests).
 
 ## Next task
 
-Implement P0 policy schemas, request normalization, and deterministic policy engine in `backend/app/policy_engine/` and `backend/app/schemas/`.
+Implement P0 synthetic seed/simulator and final demo acceptance flow.
 
 ## Active risks
 

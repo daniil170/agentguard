@@ -4,13 +4,13 @@
 
 - [x] Monorepo scaffold
 - [x] FastAPI health/API foundation
-- [ ] Policy schemas, normalization and deterministic engine
-- [ ] Gateway decision and audit persistence
+- [x] Policy schemas, normalization and deterministic engine
+- [x] Gateway decision and audit persistence
 - [ ] Synthetic seed/simulator
-- [ ] Auth/workspace authorization
-- [ ] Next.js layout and Overview
-- [ ] Playground five scenarios
-- [ ] Live Monitor/Audit Logs
+- [x] Auth/workspace authorization
+- [x] Next.js layout and Overview
+- [x] Playground five scenarios
+- [x] Live Monitor/Audit Logs
 - [ ] Tests and demo acceptance flow
 
 ## P1
