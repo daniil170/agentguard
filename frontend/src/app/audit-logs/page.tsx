@@ -47,7 +47,7 @@ function formatTimestamp(iso: string): string {
 }
 
 export default function AuditLogsPage() {
-  const { accessToken, authBoundary } = useSession();
+  const { accessToken, setAuthPopoverOpen } = useSession();
   const [decisionFilter, setDecisionFilter] = useState("");
   const [agentFilter, setAgentFilter] = useState("");
   const [limitFilter, setLimitFilter] = useState(25);
@@ -69,10 +69,12 @@ export default function AuditLogsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setErrorStatus(null);
     try {
       const data = await fetchAuditEvents(
         {
@@ -87,8 +89,10 @@ export default function AuditLogsPage() {
       setEvents(null);
       if (err instanceof ApiError) {
         setError(err.detail);
+        setErrorStatus(err.status);
       } else {
         setError("Unable to reach AgentGuard Gateway.");
+        setErrorStatus(0);
       }
     } finally {
       setLoading(false);
@@ -109,6 +113,7 @@ export default function AuditLogsPage() {
         if (!cancelled) {
           setEvents(data.items);
           setError(null);
+          setErrorStatus(null);
         }
       })
       .catch((err: unknown) => {
@@ -116,8 +121,10 @@ export default function AuditLogsPage() {
           setEvents(null);
           if (err instanceof ApiError) {
             setError(err.detail);
+            setErrorStatus(err.status);
           } else {
             setError("Unable to reach AgentGuard Gateway.");
+            setErrorStatus(0);
           }
         }
       })
@@ -134,12 +141,15 @@ export default function AuditLogsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+          <p className="text-xs text-[var(--text-secondary)]">
+            Workspace / Audit Logs
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Audit Logs
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Filterable record of gateway decisions, matched policy IDs, and
             masked metadata.
           </p>
@@ -149,21 +159,13 @@ export default function AuditLogsPage() {
           type="button"
           onClick={() => void loadLogs()}
           disabled={loading}
-          className="rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-cyan-400"
+          className="h-9 rounded border border-[var(--border)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
         >
           {loading ? "Loading..." : "Refresh"}
         </button>
       </div>
 
-      {!authBoundary.configured && !accessToken && (
-        <div
-          role="note"
-          className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200"
-        >
-          {authBoundary.message}
-        </div>
-      )}
-
+      {/* Single-row filter toolbar with uniform h-9 controls */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -174,12 +176,12 @@ export default function AuditLogsPage() {
             limit: limitFilter,
           });
         }}
-        className="rounded-lg border border-slate-800 bg-slate-900 p-4 grid grid-cols-1 sm:grid-cols-4 gap-4 items-end"
+        className="rounded-md border border-[var(--border)] bg-[var(--bg-card)] p-3 flex flex-wrap items-end gap-3"
       >
-        <div>
+        <div className="w-40">
           <label
             htmlFor="filter-decision"
-            className="block text-xs font-medium text-slate-300"
+            className="block text-[11px] font-medium text-[var(--text-secondary)]"
           >
             Decision
           </label>
@@ -187,7 +189,7 @@ export default function AuditLogsPage() {
             id="filter-decision"
             value={decisionFilter}
             onChange={(e) => setDecisionFilter(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-400"
+            className="mt-1 w-full h-9 rounded border border-[var(--border)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
           >
             <option value="">All decisions</option>
             <option value="allow">Allow</option>
@@ -196,10 +198,10 @@ export default function AuditLogsPage() {
           </select>
         </div>
 
-        <div>
+        <div className="flex-1 min-w-[160px]">
           <label
             htmlFor="filter-agent"
-            className="block text-xs font-medium text-slate-300"
+            className="block text-[11px] font-medium text-[var(--text-secondary)]"
           >
             Agent ID
           </label>
@@ -209,14 +211,14 @@ export default function AuditLogsPage() {
             value={agentFilter}
             onChange={(e) => setAgentFilter(e.target.value)}
             placeholder="e.g. demo-agent"
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-cyan-400"
+            className="mt-1 w-full h-9 rounded border border-[var(--border)] bg-[var(--bg-canvas)] px-2.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
           />
         </div>
 
-        <div>
+        <div className="w-24">
           <label
             htmlFor="filter-limit"
-            className="block text-xs font-medium text-slate-300"
+            className="block text-[11px] font-medium text-[var(--text-secondary)]"
           >
             Limit
           </label>
@@ -224,7 +226,7 @@ export default function AuditLogsPage() {
             id="filter-limit"
             value={limitFilter}
             onChange={(e) => setLimitFilter(Number(e.target.value))}
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-400"
+            className="mt-1 w-full h-9 rounded border border-[var(--border)] bg-[var(--bg-canvas)] px-2.5 text-xs tabular-nums text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -236,9 +238,9 @@ export default function AuditLogsPage() {
         <div className="flex gap-2">
           <button
             type="submit"
-            className="flex-1 rounded-md bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 focus-visible:outline-2 focus-visible:outline-cyan-300"
+            className="h-9 rounded bg-[var(--primary-action)] px-4 text-xs font-medium text-[var(--primary-action-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
           >
-            Apply Filters
+            Apply
           </button>
           <button
             type="button"
@@ -249,7 +251,7 @@ export default function AuditLogsPage() {
               setLoading(true);
               setAppliedFilters({ decision: "", agentId: "", limit: 25 });
             }}
-            className="rounded-md border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-cyan-400"
+            className="h-9 rounded border border-[var(--border)] bg-[var(--bg-card)] px-3.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
           >
             Reset
           </button>
@@ -259,60 +261,80 @@ export default function AuditLogsPage() {
       {loading && (
         <div
           role="status"
-          className="rounded-lg border border-slate-800 bg-slate-900 p-6 text-sm text-cyan-300"
+          className="rounded-md border border-[var(--border)] bg-[var(--bg-card)] p-5 text-sm text-[var(--system-accent)]"
         >
           Loading audit logs...
         </div>
       )}
 
-      {!loading && error && (
+      {!loading && error && errorStatus === 401 && (
+        <section className="rounded-md border border-[var(--border)] bg-[var(--bg-card)] p-8 text-center space-y-3">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Authentication required
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto">
+            Configure a Session Bearer token to inspect workspace audit logs.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAuthPopoverOpen(true)}
+            className="h-9 rounded bg-[var(--primary-action)] px-4 text-xs font-medium text-[var(--primary-action-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
+          >
+            Configure Bearer Token
+          </button>
+        </section>
+      )}
+
+      {!loading && error && errorStatus !== 401 && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-5 text-sm text-rose-200 space-y-1"
+          className="rounded border border-[var(--border)] bg-[var(--bg-card)] px-4 py-3 text-xs space-y-0.5"
         >
-          <p className="font-semibold">Audit Log Query Error</p>
-          <p className="text-xs">{error}</p>
+          <p className="font-semibold" style={{ color: "var(--decision-block)" }}>
+            Audit Log Query Error
+          </p>
+          <p className="text-[var(--text-secondary)]">{error}</p>
         </div>
       )}
 
       {!loading && !error && events && events.length === 0 && (
-        <div className="rounded-lg border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">
+        <div className="rounded-md border border-[var(--border)] bg-[var(--bg-card)] p-6 text-sm text-[var(--text-secondary)]">
           No audit events match the current filters.
         </div>
       )}
 
       {!loading && !error && events && events.length > 0 && (
-        <div className="rounded-lg border border-slate-800 bg-slate-900 overflow-x-auto">
+        <div className="rounded-md border border-[var(--border)] bg-[var(--bg-card)] overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-slate-900/90 text-slate-400">
+            <thead className="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-3 py-2.5 font-medium">
                   Decision
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Tool / Action
+                <th scope="col" className="px-3 py-2.5 font-medium">
+                  Action / Tool
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Agent / Workspace
+                <th scope="col" className="px-3 py-2.5 font-medium">
+                  Resource
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Risk
+                <th scope="col" className="px-3 py-2.5 font-medium">
+                  Reason
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-3 py-2.5 font-medium">
                   Request ID
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-3 py-2.5 font-medium">
                   Audit Event ID
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-3 py-2.5 font-medium">
                   Timestamp
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium text-right">
+                <th scope="col" className="px-3 py-2.5 font-medium text-right">
                   Details
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-[var(--border)]">
               {events.map((event) => {
                 const isExpanded = expandedId === event.id;
                 const maskedSummary = maskMetadataSummary(
@@ -321,97 +343,110 @@ export default function AuditLogsPage() {
                 );
                 return (
                   <Fragment key={event.id}>
-                    <tr className="text-slate-200 hover:bg-slate-800/40">
-                      <td className="px-4 py-3">
+                    <tr className="text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <DecisionBadge decision={event.decision} />
                       </td>
-                      <td className="px-4 py-3 font-mono">
-                        <div>{event.tool_name}</div>
-                        <div className="text-[11px] text-slate-400">
+                      <td className="px-3 py-3 font-mono">
+                        <div className="font-medium">{event.tool_name}</div>
+                        <div className="text-[11px] text-[var(--text-secondary)]">
                           {event.action}
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono">
-                        <div>{event.agent_id}</div>
-                        <div className="text-[11px] text-slate-400">
-                          {event.workspace_id}
+                      <td className="px-3 py-3 font-mono text-[var(--text-secondary)]">
+                        <div>
+                          {event.resource_type}/{event.resource_id}
                         </div>
+                        <div className="text-[11px]">{event.agent_id}</div>
                       </td>
-                      <td className="px-4 py-3 font-mono uppercase">
-                        {event.risk}
+                      <td
+                        className="px-3 py-3 max-w-[160px] text-[var(--text-secondary)]"
+                        title={event.reason}
+                      >
+                        <span className="block truncate">{event.reason}</span>
+                        <span className="sr-only">
+                          {" "}
+                          — Full reason: {event.reason}
+                        </span>
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-300">
+                      <td className="px-3 py-3 font-mono text-[var(--text-secondary)] whitespace-nowrap">
                         {event.request_id}
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-300">
+                      <td className="px-3 py-3 font-mono text-[var(--text-secondary)] whitespace-nowrap">
                         {event.id}
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-400 whitespace-nowrap">
+                      <td className="px-3 py-3 font-mono tabular-nums text-[var(--text-secondary)] whitespace-nowrap">
                         {formatTimestamp(event.created_at)}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-3 py-3 text-right whitespace-nowrap">
                         <button
                           type="button"
                           aria-expanded={isExpanded}
                           onClick={() =>
                             setExpandedId(isExpanded ? null : event.id)
                           }
-                          className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-cyan-400"
+                          className="h-7 rounded border border-[var(--border)] bg-[var(--bg-card)] px-2.5 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
                         >
                           {isExpanded ? "Hide" : "Inspect"}
                         </button>
                       </td>
                     </tr>
                     {isExpanded && (
-                      <tr className="bg-slate-950/80">
-                        <td colSpan={8} className="px-4 py-4">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                            <div className="space-y-2">
-                              <p className="text-slate-400 font-semibold">
+                      <tr className="bg-[var(--bg-canvas)]">
+                        <td colSpan={8} className="px-5 py-4">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+                            <div className="space-y-2.5">
+                              <p className="text-[var(--text-secondary)] font-semibold">
                                 Decision Reason
                               </p>
-                              <p className="text-slate-100">{event.reason}</p>
-                              <p className="text-slate-400 font-semibold pt-1">
+                              <p className="text-[var(--text-primary)]">
+                                {event.reason}
+                              </p>
+                              <p className="text-[var(--text-secondary)] font-semibold pt-1">
                                 Matched Policy IDs
                               </p>
                               <div className="flex flex-wrap gap-1.5">
                                 {event.matched_policy_ids.map((pid) => (
                                   <span
                                     key={pid}
-                                    className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-cyan-200"
+                                    className="rounded border border-[var(--border)] bg-[var(--bg-card)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
                                   >
                                     {pid}
                                   </span>
                                 ))}
                               </div>
                             </div>
-                            <div className="space-y-2">
-                              <p className="text-slate-400 font-semibold">
+
+                            <div className="space-y-2.5">
+                              <p className="text-[var(--text-secondary)] font-semibold">
                                 Resource &amp; Masked Metadata
                               </p>
-                              <p className="font-mono text-slate-300">
-                                {event.resource_type} / {event.resource_id} (
-                                {event.data_class}) • executed:{" "}
-                                {String(event.executed)}
+                              <p className="font-mono text-[var(--text-secondary)]">
+                                {event.resource_type}/{event.resource_id} (
+                                {event.data_class}) · risk: {event.risk} ·
+                                executed: {String(event.executed)}
                               </p>
-                              <pre className="overflow-x-auto rounded border border-slate-800 bg-slate-900 p-2.5 font-mono text-[11px] text-slate-300">
+                              <pre className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--bg-card)] p-3 font-mono text-[11px] text-[var(--text-primary)]">
                                 {JSON.stringify(maskedSummary, null, 2)}
                               </pre>
 
                               {event.decision === "review" && (
-                                <div className="mt-3 rounded border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
-                                  <p className="text-amber-300 font-semibold">
+                                <div className="mt-3 rounded border border-[var(--border)] bg-[var(--bg-card)] p-3.5 space-y-2.5">
+                                  <p
+                                    className="font-semibold"
+                                    style={{ color: "var(--decision-review)" }}
+                                  >
                                     Human Review Decision (dry-run)
                                   </p>
                                   {reviewResults[event.id] ? (
-                                    <p className="text-xs text-slate-200">
+                                    <p className="text-xs text-[var(--text-primary)]">
                                       Recorded:{" "}
                                       <span className="font-semibold uppercase">
                                         {reviewResults[event.id].decision}
                                       </span>{" "}
-                                      • executed: false
+                                      · executed: false
                                       {reviewResults[event.id].comment
-                                        ? ` • "${reviewResults[event.id].comment}"`
+                                        ? ` · "${reviewResults[event.id].comment}"`
                                         : ""}
                                     </p>
                                   ) : (
@@ -427,7 +462,7 @@ export default function AuditLogsPage() {
                                             [event.id]: e.target.value,
                                           }))
                                         }
-                                        className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+                                        className="w-full h-9 rounded border border-[var(--border)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)]"
                                       />
                                       <div className="flex flex-wrap gap-2">
                                         {(
@@ -477,18 +512,17 @@ export default function AuditLogsPage() {
                                                 setReviewLoadingId(null);
                                               }
                                             }}
-                                            className={
-                                              outcome === "approved"
-                                                ? "rounded bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
-                                                : "rounded bg-rose-500 px-2.5 py-1 text-xs font-semibold text-slate-950 hover:bg-rose-400 disabled:opacity-50"
-                                            }
+                                            className="h-8 rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-primary)] hover:opacity-90 disabled:opacity-50"
                                           >
                                             {label}
                                           </button>
                                         ))}
                                       </div>
                                       {reviewErrors[event.id] && (
-                                        <p className="text-xs text-rose-300">
+                                        <p
+                                          className="text-xs"
+                                          style={{ color: "var(--decision-block)" }}
+                                        >
                                           {reviewErrors[event.id]}
                                         </p>
                                       )}

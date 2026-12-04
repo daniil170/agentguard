@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("playground smoke test renders scenarios and safety notice", async ({
+test("playground smoke test renders scenarios, safety notice, and auth popover", async ({
   page,
 }) => {
   await page.goto("/playground");
@@ -14,7 +14,7 @@ test("playground smoke test renders scenarios and safety notice", async ({
   ).toBeVisible();
 
   await expect(
-    page.getByRole("heading", { name: "Safe read", exact: true }),
+    page.getByRole("heading", { name: "Safe read", exact: true }).first(),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Protected delete", exact: true }),
@@ -32,5 +32,6 @@ test("playground smoke test renders scenarios and safety notice", async ({
     page.getByRole("heading", { name: "Unknown tool", exact: true }),
   ).toBeVisible();
 
+  await page.getByRole("button", { name: /Auth:/i }).click();
   await expect(page.getByText("Authentication Boundary")).toBeVisible();
 });

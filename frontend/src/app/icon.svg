@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .gate-stroke { stroke: #111827; }
+    .gate-dot { fill: #0071E3; }
+    @media (prefers-color-scheme: dark) {
+      .gate-stroke { stroke: #F3F4F6; }
+      .gate-dot { fill: #58A6FF; }
+    }
+  </style>
+  <path class="gate-stroke" d="M11 6H7V26H11" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" />
+  <path class="gate-stroke" d="M21 6H25V26H21" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" />
+  <line class="gate-stroke" x1="16" y1="6" x2="16" y2="26" stroke-width="2" stroke-linecap="square" />
+  <circle class="gate-dot" cx="16" cy="16" r="2.75" />
+</svg>

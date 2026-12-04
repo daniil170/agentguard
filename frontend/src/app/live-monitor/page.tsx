@@ -15,7 +15,7 @@ function formatTimestamp(iso: string): string {
 }
 
 export default function LiveMonitorPage() {
-  const { accessToken, authBoundary } = useSession();
+  const { accessToken, setAuthPopoverOpen } = useSession();
   const [events, setEvents] = useState<AuditEventItem[] | null>(null);
   const [newEventIds, setNewEventIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -100,14 +100,17 @@ export default function LiveMonitorPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+          <p className="text-xs text-[var(--text-secondary)]">
+            Workspace / Live Monitor
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Live Monitor
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Manual stream of recent gateway evaluations from{" "}
-            <code className="font-mono text-cyan-300">
+            <code className="font-mono text-xs text-[var(--system-accent)]">
               GET /api/v1/audit-events
             </code>
             .
@@ -118,93 +121,104 @@ export default function LiveMonitorPage() {
           type="button"
           onClick={() => void handleRefresh()}
           disabled={loading}
-          className="rounded-md bg-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          className="h-9 rounded bg-[var(--primary-action)] px-4 text-xs font-medium text-[var(--primary-action-text)] hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--system-accent)]"
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
-      {!authBoundary.configured && !accessToken && (
-        <div
-          role="note"
-          className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200"
-        >
-          {authBoundary.message}
-        </div>
-      )}
-
       {loading && (
         <div
           role="status"
-          className="rounded-lg border border-slate-800 bg-slate-900 p-6 text-sm text-cyan-300"
+          className="rounded-md border border-[var(--border)] bg-[var(--bg-card)] p-5 text-sm text-[var(--system-accent)]"
         >
           Loading live gateway events...
         </div>
       )}
 
-      {!loading && error && (
+      {!loading && error && errorStatus === 401 && (
+        <section className="rounded-md border border-[var(--border)] bg-[var(--bg-card)] p-8 text-center space-y-3">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Authentication required
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto">
+            Attach a Session Bearer token to stream workspace audit events.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAuthPopoverOpen(true)}
+            className="h-9 rounded bg-[var(--primary-action)] px-4 text-xs font-medium text-[var(--primary-action-text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
+          >
+            Configure Bearer Token
+          </button>
+        </section>
+      )}
+
+      {!loading && error && errorStatus !== 401 && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-5 text-sm text-rose-200 space-y-1"
+          className="rounded border border-[var(--border)] bg-[var(--bg-card)] px-4 py-3 text-xs space-y-0.5"
         >
-          <p className="font-semibold">
-            {errorStatus === 401
-              ? "Unauthorized (401)"
-              : errorStatus === 403
-                ? "Access Denied (403)"
-                : "Gateway Unavailable"}
+          <p className="font-semibold" style={{ color: "var(--decision-block)" }}>
+            {errorStatus === 403 ? "Access Denied (403)" : "Gateway Unavailable"}
           </p>
-          <p className="text-xs">{error}</p>
+          <p className="text-[var(--text-secondary)]">{error}</p>
         </div>
       )}
 
       {!loading && !error && events && events.length === 0 && (
-        <div className="rounded-lg border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">
+        <div className="rounded-md border border-[var(--border)] bg-[var(--bg-card)] p-6 text-sm text-[var(--text-secondary)]">
           No audit events recorded yet. Run a scenario in Playground and click
           Refresh.
         </div>
       )}
 
       {!loading && !error && events && events.length > 0 && (
-        <ul className="space-y-3" aria-label="Live gateway events">
+        <ul
+          className="divide-y divide-[var(--border)] rounded-md border border-[var(--border)] bg-[var(--bg-card)]"
+          aria-label="Live gateway events"
+        >
           {events.map((event) => {
             const isNew = newEventIds.has(event.id);
             return (
               <li
                 key={event.id}
-                className={`rounded-lg border p-4 transition-colors ${
-                  isNew
-                    ? "border-cyan-400/70 bg-slate-900 ring-1 ring-cyan-500/30"
-                    : "border-slate-800 bg-slate-900/80"
+                className={`px-5 py-4 transition-colors ${
+                  isNew ? "bg-[var(--bg-subtle)]" : "hover:bg-[var(--bg-subtle)]"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <DecisionBadge decision={event.decision} />
                     {isNew && (
-                      <span className="rounded border border-cyan-400/50 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-200">
+                      <span className="rounded border border-[var(--border)] bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--system-accent)]">
                         NEW
                       </span>
                     )}
-                    <span className="font-mono text-sm font-semibold text-slate-100">
+                    <span className="font-mono text-sm font-medium text-[var(--text-primary)]">
                       {event.tool_name}
                     </span>
-                    <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs text-slate-300">
+                    <span className="rounded border border-[var(--border)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-xs text-[var(--text-secondary)]">
                       {event.action}
+                    </span>
+                    <span className="font-mono text-xs text-[var(--text-secondary)]">
+                      {event.resource_type}/{event.resource_id}
                     </span>
                   </div>
 
                   <time
                     dateTime={event.created_at}
-                    className="font-mono text-xs text-slate-400"
+                    className="font-mono text-xs tabular-nums text-[var(--text-secondary)]"
                   >
                     {formatTimestamp(event.created_at)}
                   </time>
                 </div>
 
-                <p className="mt-2.5 text-sm text-slate-200">{event.reason}</p>
+                <p className="mt-2 text-sm text-[var(--text-primary)]">
+                  {event.reason}
+                </p>
 
-                <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-400 font-mono">
+                <div className="mt-2 flex flex-wrap gap-4 text-xs text-[var(--text-secondary)] font-mono">
                   <span>risk: {event.risk.toUpperCase()}</span>
                   <span>agent: {event.agent_id}</span>
                   <span>workspace: {event.workspace_id}</span>

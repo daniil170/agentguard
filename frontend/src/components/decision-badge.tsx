@@ -1,43 +1,38 @@
 import type { Decision } from "@/lib/types";
 
-interface DecisionBadgeProps {
-  decision: Decision;
-}
-
-const DECISION_CONFIG: Record<
+const DECISION_META: Record<
   Decision,
-  { label: string; symbol: string; classes: string }
+  { label: string; symbol: string; colorVar: string }
 > = {
   allow: {
-    label: "ALLOW",
+    label: "Allow",
     symbol: "✓",
-    classes:
-      "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+    colorVar: "var(--decision-allow)",
   },
   block: {
-    label: "BLOCK",
+    label: "Block",
     symbol: "✕",
-    classes: "border-rose-500/40 bg-rose-500/10 text-rose-300",
+    colorVar: "var(--decision-block)",
   },
   review: {
-    label: "REVIEW",
+    label: "Review",
     symbol: "!",
-    classes: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+    colorVar: "var(--decision-review)",
   },
 };
 
-export function DecisionBadge({ decision }: DecisionBadgeProps) {
-  const cfg = DECISION_CONFIG[decision];
+export function DecisionBadge({ decision }: { decision: Decision }) {
+  const meta = DECISION_META[decision];
   return (
     <span
-      role="status"
-      aria-label={`Decision: ${cfg.label}`}
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold tracking-wide ${cfg.classes}`}
+      aria-label={`Decision: ${meta.label}`}
+      style={{ color: meta.colorVar, borderColor: "var(--border)" }}
+      className="inline-flex items-center gap-1.5 rounded border bg-[var(--bg-card)] px-2 py-0.5 text-xs font-medium"
     >
-      <span aria-hidden="true" className="font-mono font-bold">
-        [{cfg.symbol}]
+      <span aria-hidden="true" className="font-semibold">
+        {meta.symbol}
       </span>
-      <span>{cfg.label}</span>
+      <span>{meta.label}</span>
     </span>
   );
 }
