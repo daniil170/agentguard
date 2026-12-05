@@ -35,7 +35,7 @@ function getSidebarServerSnapshot(): boolean {
 
 function NavIcon({ href }: { href: string }) {
   switch (href) {
-    case "/":
+    case "/app":
       return (
         <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4 shrink-0" aria-hidden="true">
           <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.4" />
@@ -74,7 +74,7 @@ function NavIcon({ href }: { href: string }) {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview" },
+  { href: "/app", label: "Overview" },
   { href: "/playground", label: "Playground" },
   { href: "/policies", label: "Policies" },
   { href: "/live-monitor", label: "Live Monitor" },
@@ -96,6 +96,11 @@ export function AppShell({ children }: AppShellProps) {
   const {
     accessToken,
     setAccessToken,
+    userEmail,
+    authLoading,
+    authError,
+    signIn,
+    signOut,
     authBoundary,
     authPopoverOpen,
     setAuthPopoverOpen,
@@ -109,6 +114,8 @@ export function AppShell({ children }: AppShellProps) {
   );
 
   const [tokenInput, setTokenInput] = useState(accessToken);
+  const [emailInput, setEmailInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
   const [workspace, setWorkspace] = useState("demo-workspace");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -418,6 +425,89 @@ export function AppShell({ children }: AppShellProps) {
                       ✕
                     </button>
                   </div>
+
+                  {authBoundary.configured && (
+                    <div className="space-y-2 border-b border-[var(--border)] pb-3">
+                      {userEmail ? (
+                        <div className="space-y-2">
+                          <p className="text-[11px] text-[var(--text-primary)]">
+                            Signed in as{" "}
+                            <span className="font-semibold">{userEmail}</span>
+                          </p>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await signOut();
+                              setTokenInput("");
+                            }}
+                            className="w-full h-8 rounded border border-[var(--border)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
+                          >
+                            Sign out
+                          </button>
+                        </div>
+                      ) : (
+                        <form
+                          onSubmit={async (e) => {
+                            e.preventDefault();
+                            const ok = await signIn(emailInput, passwordInput);
+                            if (ok) {
+                              setPasswordInput("");
+                              setAuthPopoverOpen(false);
+                            }
+                          }}
+                          className="space-y-2"
+                        >
+                          <label
+                            htmlFor="supabase-email-input"
+                            className="block text-[11px] font-medium text-[var(--text-secondary)]"
+                          >
+                            Demo User Email
+                          </label>
+                          <input
+                            id="supabase-email-input"
+                            type="email"
+                            required
+                            value={emailInput}
+                            onChange={(e) => setEmailInput(e.target.value)}
+                            placeholder="demo@agentguard.dev"
+                            autoComplete="email"
+                            className="w-full h-8 rounded border border-[var(--border)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
+                          />
+                          <label
+                            htmlFor="supabase-password-input"
+                            className="block text-[11px] font-medium text-[var(--text-secondary)]"
+                          >
+                            Password
+                          </label>
+                          <input
+                            id="supabase-password-input"
+                            type="password"
+                            required
+                            value={passwordInput}
+                            onChange={(e) => setPasswordInput(e.target.value)}
+                            placeholder="••••••••"
+                            autoComplete="current-password"
+                            className="w-full h-8 rounded border border-[var(--border)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
+                          />
+                          {authError && (
+                            <p
+                              role="alert"
+                              className="text-[11px] text-[var(--decision-block)]"
+                            >
+                              {authError}
+                            </p>
+                          )}
+                          <button
+                            type="submit"
+                            disabled={authLoading}
+                            className="w-full h-8 rounded bg-[var(--primary-action)] px-3 text-xs font-medium text-[var(--primary-action-text)] hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--system-accent)]"
+                          >
+                            {authLoading ? "Signing in..." : "Sign in"}
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  )}
 
                   <form
                     onSubmit={(e) => {

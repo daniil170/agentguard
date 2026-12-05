@@ -58,7 +58,7 @@ test("overview empty state runs 3 sample scenarios and mobile has no overflow", 
     });
   });
 
-  await page.goto("/");
+  await page.goto("/app");
   await expect(
     page.getByText("Workspace has no audit events yet"),
   ).toBeVisible();

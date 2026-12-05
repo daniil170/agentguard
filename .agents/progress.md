@@ -46,3 +46,9 @@ Implement P1 policy editor with enum-based forms or export/search enhancements.
 ## Update rule
 
 After each completed task record date, branch, summary, checks, changed files and next task. Do not mark work complete without evidence.
+
+## 2026-12-05 — Public Landing Page & Supabase Auth (P1)
+- Added public landing page at `/` explaining AgentGuard, deterministic policy gateway, `ALLOW / BLOCK / REVIEW`, audit trail, workspace isolation, and dry-run/synthetic data.
+- Moved Overview dashboard from `/` to `/app` while preserving `/playground`, `/live-monitor`, `/audit-logs`, and `/policies`.
+- Added `/auth` page and header Auth popover integration with `@supabase/supabase-js` (`signInWithPassword`, `signUp`, `signOut`, session persistence, and automatic Bearer JWT forwarding).
+- Added E2E tests in `frontend/tests/landing-and-auth.spec.ts` and updated `docs/DEPLOYMENT.md` and `README.md`.

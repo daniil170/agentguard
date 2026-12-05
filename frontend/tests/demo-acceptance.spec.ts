@@ -224,7 +224,7 @@ test("critical demo acceptance flow across Playground, Overview, Live Monitor, a
   await expect(page.getByText("system-default-fail-closed")).toBeVisible();
 
   // 2. Overview: verify events are visible
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
   await expect(page.getByText("system.nuke").first()).toBeVisible();
 
