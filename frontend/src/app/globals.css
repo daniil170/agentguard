@@ -47,3 +47,43 @@ body {
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   transition: background-color 150ms ease, color 150ms ease;
 }
+
+@keyframes agFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes agPulseFlow {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ag-hero-enter {
+  animation: agFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ag-hero-enter-delay {
+  animation: agFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.ag-flow-pulse {
+  animation: agPulseFlow 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-hero-enter,
+  .ag-hero-enter-delay,
+  .ag-flow-pulse {
+    animation: none;
+  }
+}

@@ -138,7 +138,7 @@ Both must return `200 OK`.
 ## 10. Final Demo Checklist
 
 1. Open `https://<your-project>.pages.dev`.
-2. Open the header **Auth** popover and paste a valid Supabase JWT for `DEMO_USER_ID`.
+2. Open the header **Auth** popover and sign in with the demo user email/password (when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured) or paste a valid Supabase JWT.
 3. Run all 5 Playground scenarios (`allow`, `block`, `review`, `block`, `block`) and verify `Executed: false`.
 4. Verify Overview, Live Monitor, and Audit Logs display the recorded events.
 5. Inspect a `review` event in Audit Logs and test **Approve (dry-run)**.
