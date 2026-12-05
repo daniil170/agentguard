@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AppShell } from "@/components/app-shell";
 import { SessionProvider } from "@/components/session-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 
@@ -49,9 +48,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans">
         <ThemeProvider>
-          <SessionProvider>
-            <AppShell>{children}</AppShell>
-          </SessionProvider>
+          <SessionProvider>{children}</SessionProvider>
         </ThemeProvider>
       </body>
     </html>
